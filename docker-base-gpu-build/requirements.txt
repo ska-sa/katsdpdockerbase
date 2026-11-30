@@ -6,7 +6,6 @@ mako==1.4.3
     # via
     #   -c docker-base-build/base-requirements.txt
     #   pycuda
-    #   scikit-cuda
 markupsafe==3.0.4
     # via
     #   -c docker-base-build/base-requirements.txt
@@ -15,7 +14,6 @@ numpy==1.26.4
     # via
     #   -c docker-base-build/base-requirements.txt
     #   pyopencl
-    #   scikit-cuda
 platformdirs==4.12.4
     # via
     #   -c docker-base-build/base-requirements.txt
@@ -24,7 +22,6 @@ platformdirs==4.12.4
 pycuda==2024.1
     # via
     #   -r docker-base-gpu-build/requirements.in
-    #   scikit-cuda
 pyopencl==2026.1.5
     # via -r docker-base-gpu-build/requirements.in
 pytools==2026.1.1
@@ -32,8 +29,6 @@ pytools==2026.1.1
     #   -c docker-base-build/base-requirements.txt
     #   pycuda
     #   pyopencl
-scikit-cuda==0.5.3
-    # via -r docker-base-gpu-build/requirements.in
 siphash24==1.9
     # via
     #   -c docker-base-build/base-requirements.txt

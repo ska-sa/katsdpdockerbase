@@ -34,7 +34,7 @@ RUN mkdir ~/.ssh && \
 
 COPY --chown=kat:kat *-requirements.txt /home/kat/docker-base/
 COPY install-requirements.py /usr/local/bin/
-COPY install_pinned.py /usr/local/bin
+COPY install_pinned.py /usr/local/bin/
 # Warm the uv wheel cache using a temporary virtualenv then delete it.
 # pip bootstraps uv from pre-requirements, then uv warms the base cache.
 # No compile step needed — all .txt files are pre-compiled and committed.

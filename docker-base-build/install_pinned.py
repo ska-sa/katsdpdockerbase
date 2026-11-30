@@ -98,12 +98,14 @@ class Package:
 
     def __init__(self, requirement: Union[Requirement, str], *,
                  constraint: bool = False,
-                 weak: bool = False) -> None:
+                 weak: bool = False,
+                 origin: Optional[str] = None) -> None:
         if isinstance(requirement, str):
             requirement = Requirement(requirement)
         self.requirement = requirement
         self.constraint = constraint
         self.weak = weak
+        self.origin = origin    # file (or URL) it was read from
 
     def __repr__(self):
         return (f'Package({str(self.requirement)!r}, '
@@ -121,7 +123,8 @@ def has_exact(specifiers: SpecifierSet) -> bool:
 
 
 def parse_requirement(requirement: str, *,
-                      constraint: bool = False, weak: bool = False) -> Union[Package, str]:
+                      constraint: bool = False, weak: bool = False,
+                      origin: Optional[str] = 'command line') -> Union[Package, str]:
     """Parse a single requirement; options and unparsable lines are returned as-is."""
     try:
         req = Requirement(requirement)
@@ -130,7 +133,7 @@ def parse_requirement(requirement: str, *,
             warnings.warn(f'Requirement {requirement} could not be parsed and is not an option')
         return requirement
     req.name = canonicalize_name(req.name)
-    return Package(req, constraint=constraint, weak=weak)
+    return Package(req, constraint=constraint, weak=weak, origin=origin)
 
 
 def _looks_like_path(s: str) -> bool:
@@ -165,7 +168,7 @@ def _parse_requirements(stream, origin: str, *,
                 weak=(match.group(1) == 'd'),
             )
         else:
-            yield parse_requirement(line, constraint=constraint, weak=weak)
+            yield parse_requirement(line, constraint=constraint, weak=weak, origin=origin)
 
 
 def parse_requirements(filename: str, *,
@@ -242,6 +245,7 @@ class Plan:
         self.local: List[str] = []          # -e ... / local paths
         self.top_level: List[str] = []      # requirement names, in order
         self.pins: Dict[str, Package] = {}  # merged requirement per package name
+        self.origins: Dict[str, List[str]] = {}  # top-level name -> files requesting it
 
     def add(self, pkg: Package) -> Package:
         name = pkg.requirement.name
@@ -280,8 +284,12 @@ def build_plan(items: Iterable[Union[Package, str]], env: Dict[str, str]) -> Pla
             plan.add(pkg)
         except ValueError as exc:
             errors.append(str(exc))
-        if pkg.requirement.name not in plan.top_level:
-            plan.top_level.append(pkg.requirement.name)
+        name = pkg.requirement.name
+        if name not in plan.top_level:
+            plan.top_level.append(name)
+        origins = plan.origins.setdefault(name, [])
+        if pkg.origin and pkg.origin not in origins:
+            origins.append(pkg.origin)
     if errors:
         raise ResolutionError(errors)
     return plan
@@ -355,13 +363,91 @@ def requirement_line(req: Requirement) -> str:
     return f'{req.name}{extras}{req.specifier}'
 
 
-def check_resolution(lines: Iterable[str], plan: Plan) -> List[str]:
+TOP_LEVEL = '-r'   # marker in Resolution.parents for "requested directly"
+MAX_CHAINS = 5    # dependency chains shown per unpinned package
+
+
+class Resolution:
+    """Output of ``uv pip compile``: requirement lines plus the reverse
+    dependency graph recovered from its ``# via`` annotations."""
+
+    def __init__(self, lines: Iterable[str]) -> None:
+        self.entries: List[str] = []
+        self.parents: Dict[str, List[str]] = {}
+        current: Optional[str] = None
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+            if not line.startswith('#'):
+                self.entries.append(line)
+                current = self._name(line)
+                if current is not None:
+                    self.parents.setdefault(current, [])
+                continue
+            if current is None:
+                continue
+            via = line[1:].strip()
+            if via.startswith('via'):
+                via = via[3:].strip()
+            if not via or via.startswith('-c '):
+                continue    # a constraint applied; not a reason to install
+            parent = TOP_LEVEL if via.startswith('-r ') else self._name(via)
+            if parent is not None and parent not in self.parents[current]:
+                self.parents[current].append(parent)
+
+    @staticmethod
+    def _name(line: str) -> Optional[str]:
+        if line.startswith('-'):
+            return None     # editable / option: no name available
+        try:
+            return canonicalize_name(Requirement(line).name)
+        except ValueError:
+            return None     # bare local path
+
+    def _path_to_root(self, start: str) -> List[str]:
+        """Shortest chain from `start` up to a root, returned top-down as
+        [root, ..., parent, start]."""
+        previous: Dict[str, Optional[str]] = {start: None}
+        queue = [start]
+        for node in queue:
+            parents = self.parents.get(node, [])
+            if TOP_LEVEL in parents or not parents:
+                # Reached a top-level requirement (or an editable / local
+                # project, which uv names but doesn't list): walk back down.
+                path = [node]
+                while previous[path[-1]] is not None:
+                    path.append(previous[path[-1]])
+                return path
+            for parent in parents:
+                if parent not in previous:
+                    previous[parent] = node
+                    queue.append(parent)
+        return [start]      # only cycles above; shouldn't happen
+
+    def explain(self, name: str, plan: 'Plan') -> List[str]:
+        """Describe why `name` is needed, as top-down dependency chains."""
+        def label(root: str) -> str:
+            origins = plan.origins.get(root)
+            return f'{root} ({", ".join(origins)})' if origins else root
+
+        chains = []
+        for parent in self.parents.get(name, []):
+            if parent == TOP_LEVEL:
+                chains.append(f'{label(name)}: requested directly')
+            else:
+                path = self._path_to_root(parent)   # root first
+                chains.append(' -> '.join([label(path[0]), *path[1:], name]))
+        if len(chains) > MAX_CHAINS:
+            extra = len(chains) - MAX_CHAINS
+            chains = chains[:MAX_CHAINS] + [f'... and {extra} more']
+        return chains
+
+
+def check_resolution(resolution: Resolution, plan: Plan) -> List[str]:
     """Return an error for each resolved package that isn't pinned."""
     errors = []
-    for line in lines:
-        line = line.strip()
-        if not line or line.startswith('#'):
-            continue
+    for line in resolution.entries:
         if EDITABLE_RE.match(line) or line.startswith('-'):
             continue        # editables / options: local, explicitly requested
         try:
@@ -374,19 +460,25 @@ def check_resolution(lines: Iterable[str], plan: Plan) -> List[str]:
         pkg = plan.pins.get(name)
         if resolved.url is not None:
             continue        # VCS / URL / path: no version pin required
-        if pkg is None:
-            errors.append(f'No version pinned for {name} (resolved to {resolved.specifier})')
-            continue
-        if pkg.requirement.url is not None:
-            errors.append(f'{name}: expected {pkg.requirement.url}, resolved {resolved}')
-            continue
-        try:
-            pin = pinned_version(pkg.requirement)
-        except ValueError as exc:
-            errors.append(str(exc))
-            continue
-        if resolved.specifier != SpecifierSet(f'=={pin}'):
-            errors.append(f'{name}: pinned {pin} but resolved {resolved.specifier}')
+        error = None
+        if pkg is None or (pkg.requirement.url is None
+                           and not has_exact(pkg.requirement.specifier)):
+            error = f'No version pinned for {name} (resolved to {resolved.specifier})'
+        elif pkg.requirement.url is not None:
+            error = f'{name}: expected {pkg.requirement.url}, resolved {resolved}'
+        else:
+            try:
+                pin = pinned_version(pkg.requirement)
+            except ValueError as exc:
+                error = str(exc)
+            else:
+                if resolved.specifier != SpecifierSet(f'=={pin}'):
+                    error = f'{name}: pinned {pin} but resolved {resolved.specifier}'
+        if error is not None:
+            chains = resolution.explain(name, plan)
+            if chains:
+                error += ', required via:' + ''.join(f'\n    {c}' for c in chains)
+            errors.append(error)
     return errors
 
 
@@ -471,16 +563,17 @@ def main() -> int:
 
         # 1. Resolve the full closure. Every allowed package is pinned via the
         #    constraints, so this only discovers what is needed.
-        compile_cmd = uv + ['pip', 'compile', '--quiet', '--no-header', '--no-annotate',
+        compile_cmd = uv + ['pip', 'compile', '--quiet', '--no-header',
+                            '--annotation-style', 'split',
                             *target, '-c', con_file, req_file, *extra_args]
         print('+ ' + ' '.join(shlex.quote(c) for c in compile_cmd), file=sys.stderr)
         proc = subprocess.run(compile_cmd, stdout=subprocess.PIPE, text=True)
         if proc.returncode:
             return proc.returncode
-        resolved = proc.stdout.splitlines()
+        resolution = Resolution(proc.stdout.splitlines())
 
         # 2. Every resolved package must be exactly pinned (or a URL / path).
-        errors = check_resolution(resolved, plan)
+        errors = check_resolution(resolution, plan)
         if errors:
             for error in errors:
                 print(error, file=sys.stderr)
@@ -488,7 +581,7 @@ def main() -> int:
 
         # 3. Install exactly that set, then check consistency.
         with open(lock_file, 'w') as f:
-            for line in plan.options + resolved:
+            for line in plan.options + resolution.entries:
                 print(line, file=f)
         run(uv + ['pip', 'install', '--no-deps', *target, '-r', lock_file, *extra_args],
             args.dry_run, show_file=lock_file)

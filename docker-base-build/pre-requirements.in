@@ -7,4 +7,3 @@ pip
 setuptools
 wheel
 packaging
-tomli

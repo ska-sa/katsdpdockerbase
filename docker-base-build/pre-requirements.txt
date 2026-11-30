@@ -8,8 +8,6 @@ pip==26.3
     # via -r docker-base-build/pre-requirements.in
 setuptools==84.2.1
     # via -r docker-base-build/pre-requirements.in
-tomli==2.5.0
-    # via -r docker-base-build/pre-requirements.in
 uv==0.13.9
     # via -r docker-base-build/pre-requirements.in
 wheel==0.48.0

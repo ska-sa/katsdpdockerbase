@@ -11,10 +11,12 @@ ansicolors             # imager
 appdirs                # sigproc
 astropy                # calproc, models
 async-timeout          # cal, controller, ingest, telstate
+asynctest              # XXX REMOVE once we fix: bfingest, cbfsim, datawriter
 attrs                  # cal, contim, datawriter
 bokeh                  # imager, datawriter
 botocore               # dal
 cityhash               # dal
+coverage               # XXX REMOVE once we fix: bfingest, cbfsim, datawriter, imager
 dask                   # calproc, dal
 decorator              # sigproc
 ephem                  # katpoint
@@ -33,6 +35,7 @@ matplotlib
 msgpack                # telstate
 mypy
 netifaces-plus         # services
+nose                   # XXX REMOVE once we fix: bfingest, cbfsim, datawriter, imager
 numba                  # calproc, dal, models, sigproc
 pandas                 # sigproc
 pygelf                 # services

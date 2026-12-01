@@ -24,6 +24,10 @@ aiosignal==1.4.0
     # via aiohttp
 alabaster==1.0.0
     # via sphinx
+ansicolors==1.1.8
+    # via -r docker-base-build/base-requirements.in
+appdirs==1.4.4
+    # via -r docker-base-build/base-requirements.in
 ast-serialize==0.13.1
     # via mypy
 astropy==6.1.7
@@ -32,6 +36,7 @@ astropy-iers-data==0.2026.10.19.0.52.1
     # via astropy
 async-timeout==5.0.1
     # via
+    #   -r docker-base-build/base-requirements.in
     #   aiohttp
     #   aiokatcp
     #   redis
@@ -39,12 +44,15 @@ asynctest==0.13.0
     # via -r docker-base-build/base-requirements.in
 attrs==26.1.0
     # via
+    #   -r docker-base-build/base-requirements.in
     #   aiohttp
     #   aiomonitor
     #   jsonschema
     #   referencing
-babel==2.18.0
+babel==2.19.0
     # via sphinx
+backports-asyncio-runner==1.2.0
+    # via pytest-asyncio
 backports-strenum==1.3.1
     # via aiomonitor
 bokeh==3.9.2
@@ -55,8 +63,6 @@ botocore==1.43.117
     #   aiobotocore
 certifi==2026.11.20
     # via requests
-chardet==7.7.0
-    # via -r docker-base-build/base-requirements.in
 charset-normalizer==3.5.3
     # via requests
 cityhash==0.4.10
@@ -80,17 +86,15 @@ cycler==0.12.1
 dask==2026.11.0
     # via -r docker-base-build/base-requirements.in
 decorator==5.3.2
-    # via aiokatcp
-defusedxml==0.7.1
-    # via -r docker-base-build/base-requirements.in
+    # via
+    #   -r docker-base-build/base-requirements.in
+    #   aiokatcp
 docutils==0.21.2
     # via
     #   sphinx
     #   sphinx-rtd-theme
 ephem==4.2.1
-    # via
-    #   -r docker-base-build/base-requirements.in
-    #   pyephem
+    # via -r docker-base-build/base-requirements.in
 exceptiongroup==1.3.2
     # via pytest
 fakeredis==2.41.0
@@ -104,7 +108,9 @@ frozenlist==1.8.0
 fsspec==2026.9.0
     # via dask
 future==1.0.0
-    # via katportalclient
+    # via
+    #   -r docker-base-build/base-requirements.in
+    #   katportalclient
 h5py==3.16.0
     # via -r docker-base-build/base-requirements.in
 hiredis==3.5.0
@@ -117,14 +123,13 @@ imagesize==2.0.1
     # via sphinx
 importlib-metadata==9.0.1
     # via dask
-importlib-resources==7.1.0
-    # via -r docker-base-build/base-requirements.in
 iniconfig==2.3.1
     # via pytest
 janus==2.0.0
     # via aiomonitor
 jinja2==3.1.6
     # via
+    #   -r docker-base-build/base-requirements.in
     #   aiomonitor
     #   bokeh
     #   sphinx
@@ -148,9 +153,7 @@ kiwisolver==1.5.1
 librt==0.17.0
     # via mypy
 llvmlite==0.50.0
-    # via
-    #   -r docker-base-build/base-requirements.in
-    #   numba
+    # via numba
 locket==1.0.0
     # via partd
 lupa==2.8
@@ -178,10 +181,8 @@ mypy-extensions==1.2.0
     # via
     #   librt
     #   mypy
-narwhals==2.29.0
+narwhals==2.30.0
     # via bokeh
-netifaces==0.11.0
-    # via -r docker-base-build/base-requirements.in
 netifaces-plus==0.12.5
     # via -r docker-base-build/base-requirements.in
 nose==1.3.7
@@ -223,8 +224,6 @@ pillow==12.3.0
     # via
     #   bokeh
     #   matplotlib
-platformdirs==4.12.4
-    # via pytools
 pluggy==1.7.0
     # via
     #   pytest
@@ -235,10 +234,6 @@ propcache==0.5.4
     # via
     #   aiohttp
     #   yarl
-py==1.11.0
-    # via -r docker-base-build/base-requirements.in
-pyephem==9.99
-    # via -r docker-base-build/base-requirements.in
 pyerfa==2.0.1.5
     # via astropy
 pygelf==0.4.3
@@ -254,7 +249,10 @@ pyparsing==3.3.3
 pytest==9.2.0
     # via
     #   -r docker-base-build/base-requirements.in
+    #   pytest-asyncio
     #   pytest-cov
+pytest-asyncio==1.5.0
+    # via -r docker-base-build/base-requirements.in
 pytest-cov==7.1.0
     # via -r docker-base-build/base-requirements.in
 python-casacore==3.8.1
@@ -267,13 +265,10 @@ python-dateutil==2.9.0.post0
     #   pandas
 python-lzf==0.2.6
     # via -r docker-base-build/base-requirements.in
-pytools==2026.1.1
-    # via -r docker-base-build/base-requirements.in
 pytz==2026.6
     # via pandas
 pyyaml==6.0.4
     # via
-    #   -r docker-base-build/base-requirements.in
     #   astropy
     #   bokeh
     #   dask
@@ -289,23 +284,25 @@ referencing==0.37.0
     #   jsonschema
     #   jsonschema-specifications
 requests==2.34.2
-    # via sphinx
+    # via
+    #   -r docker-base-build/base-requirements.in
+    #   sphinx
 rpds-py==0.30.0
     # via
     #   jsonschema
     #   referencing
 scipy==1.15.3
     # via -r docker-base-build/base-requirements.in
-setuptools==84.2.1
-    # via -r docker-base-build/base-requirements.in
-siphash24==1.9
-    # via pytools
 six==1.17.0
-    # via python-dateutil
+    # via
+    #   -r docker-base-build/base-requirements.in
+    #   python-dateutil
 snowballstemmer==3.1.1
     # via sphinx
 sortedcontainers==2.4.0
-    # via fakeredis
+    # via
+    #   -r docker-base-build/base-requirements.in
+    #   fakeredis
 spead2==4.5.1
     # via -r docker-base-build/base-requirements.in
 sphinx==8.1.3
@@ -340,8 +337,6 @@ telnetlib3==5.0.3
     # via aiomonitor
 terminaltables==3.1.10
     # via aiomonitor
-toml==0.10.2
-    # via -r docker-base-build/base-requirements.in
 tomli==2.5.0
     # via
     #   coverage
@@ -357,11 +352,10 @@ tornado==6.5.10
     #   bokeh
     #   katportalclient
 trafaret==2.1.1
-    # via
-    #   -r docker-base-build/base-requirements.in
-    #   aiomonitor
+    # via aiomonitor
 typing-extensions==4.16.0
     # via
+    #   -r docker-base-build/base-requirements.in
     #   aiobotocore
     #   aiohttp
     #   aiokatcp
@@ -373,14 +367,12 @@ typing-extensions==4.16.0
     #   multidict
     #   mypy
     #   pyjwt
-    #   pytools
+    #   pytest-asyncio
     #   referencing
 tzdata==2026.6
     # via pandas
 ujson==6.1.0
-    # via
-    #   -r docker-base-build/base-requirements.in
-    #   katportalclient
+    # via katportalclient
 urllib3==2.8.0
     # via
     #   botocore

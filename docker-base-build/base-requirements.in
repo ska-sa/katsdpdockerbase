@@ -2,59 +2,55 @@
 # NumPy 2.0 changed the C API causing pycuda._driver to fail on import
 numpy < 2.0
 # Direct dependencies - unpinned, let uv resolve
-aiobotocore
-aiohttp-retry
-aiohttp
+aiobotocore            # metawriter
+aiohttp-retry          # models
+aiohttp                # models
 aiokatcp
-aiomonitor
-astropy
-asynctest
-bokeh
-botocore
-chardet
-cityhash
-coverage
-dask
-defusedxml
-ephem
-fakeredis
-h5py
-hiredis
-importlib-resources
-jsonschema
-katportalclient
+aiomonitor             # services
+ansicolors             # imager
+appdirs                # sigproc
+astropy                # calproc, models
+async-timeout          # cal, controller, ingest, telstate
+attrs                  # cal, contim, datawriter
+bokeh                  # imager, datawriter
+botocore               # dal
+cityhash               # dal
+dask                   # calproc, dal
+decorator              # sigproc
+ephem                  # katpoint
+fakeredis              # imager, telstate
+future                 # katpoint
+h5py                   # dal, models
+hiredis                # telstate
+jinja2                 # controller, imager
+jsonschema             # cal, controller
+katportalclient        # cam2telstate, controller
 katversion
-llvmlite
-lupa
-mako
-manhole
+lupa                   # via fakeredis[lua]
+mako                   # sigproc
+manhole                # disp
 matplotlib
-msgpack
+msgpack                # telstate
 mypy
-netifaces
-netifaces-plus
-nose
-numba
-pandas
-py
-pyephem
-pygelf
-pyjwt
+netifaces-plus         # services
+numba                  # calproc, dal, models, sigproc
+pandas                 # sigproc
+pygelf                 # services
+pyjwt                  # dal
 pytest
+pytest-asyncio
 pytest-cov
-python-casacore
-python-lzf
-pytools
-pyyaml
-rdbtools
-redis
-scipy
-setuptools
+python-casacore        # dal
+python-lzf             # telstate
+rdbtools               # telstate
+redis                  # telstate
+requests               # dal, models
+scipy                  # calproc, models, sigproc
+six                    # disp, telstate
+sortedcontainers       # calproc
 spead2
 sphinx
 sphinx-rtd-theme
 sphinxcontrib-websupport
-strict-rfc3339
-toml
-trafaret
-ujson
+strict-rfc3339         # models
+typing-extensions      # models, sigproc
